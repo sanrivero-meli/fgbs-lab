@@ -15,4 +15,12 @@ export const EXPLORATIONS: Exploration[] = [
     tags: ["Fintech", "UX", "shadcn"],
     status: "live",
   },
+  {
+    slug: "simulacao",
+    title: "Simulação de Empréstimo (BR)",
+    description:
+      "Multi-stage expandable loan configurator with organic morphing animations, vertical slide-swap values, and spring physics. Andes design system, light theme.",
+    tags: ["Fintech", "Andes", "Motion"],
+    status: "live",
+  },
 ]

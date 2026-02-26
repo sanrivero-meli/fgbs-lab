@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { formatARS } from "@/lib/loan-calc"
@@ -17,6 +18,7 @@ interface StepSummaryProps {
   months: number
   payDay: number
   computed: Computed
+  onSave: () => void
 }
 
 const rows = (
@@ -32,8 +34,9 @@ const rows = (
   { label: "Día de débito", value: `Día ${payDay}`, last: true },
 ]
 
-export function StepSummary({ amount, months, payDay, computed }: StepSummaryProps) {
+export function StepSummary({ amount, months, payDay, computed, onSave }: StepSummaryProps) {
   const [status, setStatus] = useState<"idle" | "loading" | "done">("idle")
+  const [saved, setSaved] = useState(false)
 
   const handleTake = () => {
     if (status !== "idle") return
@@ -41,12 +44,17 @@ export function StepSummary({ amount, months, payDay, computed }: StepSummaryPro
     setTimeout(() => setStatus("done"), 2500)
   }
 
+  const handleSave = () => {
+    onSave()
+    setSaved(true)
+  }
+
   const summaryRows = rows(amount, months, payDay, computed)
 
   return (
     <div className="animate-step-enter rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-md">
       <p className="mb-5 text-sm font-medium tracking-wide text-white/40 uppercase">
-        Resumen
+        Tu préstamo, listo
       </p>
 
       <div className="mb-6 space-y-0 rounded-xl border border-white/8 bg-white/3 overflow-hidden">
@@ -82,18 +90,41 @@ export function StepSummary({ amount, months, payDay, computed }: StepSummaryPro
           status === "done" && "bg-[#10b981] text-white",
         )}
       >
-        {status === "idle" && "Tomar el préstamo"}
+        {status === "idle" && "Quiero mi préstamo"}
         {status === "loading" && (
           <span className="flex items-center justify-center gap-2">
             <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-            Procesando...
+            Ya casi es tuyo...
           </span>
         )}
         {status === "done" && "¡Préstamo solicitado! 🎉"}
       </Button>
 
+      {/* Save action */}
+      <div className="mt-3 flex items-center justify-center gap-3">
+        {!saved ? (
+          <button
+            onClick={handleSave}
+            className="text-sm text-white/30 transition-colors hover:text-white/70"
+          >
+            Guardar esta simulación
+          </button>
+        ) : (
+          <>
+            <span className="text-sm text-[#10b981]/80">✓ Guardada</span>
+            <span className="text-white/20">·</span>
+            <Link
+              href="/simulaciones"
+              className="text-sm text-[#4f6ef7]/70 transition-opacity hover:opacity-100"
+            >
+              Ver mis simulaciones →
+            </Link>
+          </>
+        )}
+      </div>
+
       <p className="mt-3 text-center text-xs text-white/20">
-        TEA 79% · CFT estimado · Sujeto a aprobación crediticia
+        Tasa anual 79% · Costo financiero estimado · Sujeto a aprobación
       </p>
     </div>
   )

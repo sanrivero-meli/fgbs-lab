@@ -3,17 +3,27 @@
 import Link from "next/link"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { calcLoan, getAvailableMonths } from "@/lib/loan-calc"
+import { saveSimulation } from "@/lib/saved-simulations"
 import { StepAmount } from "./step-amount"
 import { StepInstallments } from "./step-installments"
 import { StepDate } from "./step-date"
 import { StepSummary } from "./step-summary"
 import { SummaryBar } from "./summary-bar"
 
-export function LoanSimulator() {
-  const [amount, setAmount] = useState(50000)
-  const [months, setMonths] = useState<number | null>(null)
-  const [payDay, setPayDay] = useState<number | null>(null)
-  const [visibleSteps, setVisibleSteps] = useState<Set<number>>(new Set([1]))
+interface LoanSimulatorProps {
+  initialAmount?: number
+  initialMonths?: number
+  initialPayDay?: number
+}
+
+export function LoanSimulator({ initialAmount, initialMonths, initialPayDay }: LoanSimulatorProps = {}) {
+  const isEdit = initialAmount !== undefined
+  const [amount, setAmount] = useState(initialAmount ?? 50000)
+  const [months, setMonths] = useState<number | null>(initialMonths ?? null)
+  const [payDay, setPayDay] = useState<number | null>(initialPayDay ?? null)
+  const [visibleSteps, setVisibleSteps] = useState<Set<number>>(
+    isEdit ? new Set([1, 2, 3, 4]) : new Set([1]),
+  )
 
   const advanceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const hasInteractedRef = useRef(false)
@@ -70,6 +80,18 @@ export function LoanSimulator() {
   const computed =
     months !== null ? calcLoan(amount, months) : null
 
+  const handleSave = () => {
+    if (months === null || payDay === null || computed === null) return
+    saveSimulation({
+      amount,
+      months,
+      payDay,
+      monthly: computed.monthly,
+      total: computed.total,
+      interest: computed.interest,
+    })
+  }
+
   return (
     <div className="relative min-h-screen overflow-x-hidden px-4 pb-16 pt-4">
       {/* Back link */}
@@ -120,6 +142,7 @@ export function LoanSimulator() {
             months={months!}
             payDay={payDay!}
             computed={computed}
+            onSave={handleSave}
           />
         )}
       </div>
