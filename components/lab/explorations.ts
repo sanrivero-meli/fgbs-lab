@@ -23,4 +23,12 @@ export const EXPLORATIONS: Exploration[] = [
     tags: ["Fintech", "Andes", "Motion"],
     status: "live",
   },
+  {
+    slug: "credito-fgbs",
+    title: "Crédito FGBS (Exploração B)",
+    description:
+      "Step-by-step FGBS credit simulator with vertical paging, box selectors, and dark review screen. BNDES-Sebrae partnership product.",
+    tags: ["Fintech", "Andes", "Motion"],
+    status: "live",
+  },
 ]
